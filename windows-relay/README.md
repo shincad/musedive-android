@@ -2,6 +2,18 @@
 
 [한국어](README.ko.md)
 
+## Easiest way: the setup program
+
+**[Illustrated guide](https://shincad.github.io/musedive-android/)** · **[Download the setup](https://github.com/shincad/musedive-android/releases/latest/download/MuseDive-Windows-Setup.exe)**
+
+Download `MuseDive-Windows-Setup.exe` and double-click it. It guides you step by step (no .NET install needed; Korean,
+English or Japanese, following the Windows display language): it checks and renames Bluetooth, fetches adb, installs
+MuseDive (checksum verified), walks through the phone settings and pairs. After the rename it reopens by itself once
+Windows restarts. If Windows warns that it protected your PC, click **More info → Run anyway**. The setup is built by
+GitHub Actions from this repository's source, with a published SHA-256 and build provenance.
+
+The manual steps below are for developers.
+
 A Windows port of [mac-relay](../mac-relay/README.md): pair MuseDive and Muse on one Android phone without a Mac.
 The PC is needed only once, during registration. Afterwards MuseDive talks to Muse over the internet and the PC,
 the USB cable and Bluetooth are no longer involved.

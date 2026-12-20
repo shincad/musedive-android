@@ -2,6 +2,8 @@
 
 [日本語](README.ja.md) · [한국어](README.ko.md)
 
+> **No Mac? Easy Windows setup:** [illustrated guide](https://shincad.github.io/musedive-android/) · [download MuseDive-Windows-Setup.exe](https://github.com/shincad/musedive-android/releases/latest/download/MuseDive-Windows-Setup.exe)
+
 Talk to Muse and let it use your Android phone. MuseDive registers the phone with your own Muse as a gadget
 ("MuseDive Android") and carries out Muse's `phone.*` commands through an Android accessibility service: it reads
 the on-screen text, taps, swipes, types (Japanese and emoji included) and opens apps.

@@ -2,6 +2,8 @@
 
 [English](README.md) · [한국어](README.ko.md)
 
+> **Mac がない場合は Windows でかんたんセットアップ:** [図解ガイド](https://shincad.github.io/musedive-android/) · [セットアップをダウンロード](https://github.com/shincad/musedive-android/releases/latest/download/MuseDive-Windows-Setup.exe)
+
 Muse に話しかけると、Muse が Android の電話を操作します。MuseDive は電話を自分の Muse にガジェット
 （「MuseDive Android」）として登録し、Muse の `phone.*` の指示をユーザー補助（アクセシビリティ）サービスで
 実行します。画面の文字を読み、タップ・スワイプ・入力（日本語や絵文字も）・アプリを開くことができます。

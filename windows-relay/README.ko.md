@@ -2,6 +2,18 @@
 
 [English](README.md)
 
+## 가장 쉬운 방법 (설치 도우미)
+
+**[그림 설명서 보기](https://shincad.github.io/musedive-android/)** · **[설치 도우미 내려받기](https://github.com/shincad/musedive-android/releases/latest/download/MuseDive-Windows-Setup.exe)**
+
+`MuseDive-Windows-Setup.exe`를 내려받아 더블클릭하면 한국어로 한 단계씩 안내합니다(.NET 설치 필요 없음, Windows 표시 언어에 따라
+한국어·영어·일본어). 블루투스 확인과 이름 변경, adb 내려받기, MuseDive 설치(체크섬 확인), 폰 설정 안내, 페어링까지 처리하고,
+이름을 바꾼 뒤 재시작하면 스스로 다시 열려 이어서 진행합니다. 처음 실행할 때 Windows가 "PC 보호" 경고를 띄우면
+**추가 정보 → 실행**을 누릅니다. 설치 도우미는 GitHub Actions에서 이 저장소의 소스로 빌드되고 SHA-256과 빌드 출처 증명이
+공개됩니다.
+
+아래는 개발자용 수동 방법입니다.
+
 [mac-relay](../mac-relay/README.md)를 Windows로 옮긴 것입니다. Mac 없이도 한 안드로이드 폰 안의 MuseDive와 Muse를
 페어링할 수 있습니다. PC는 처음 등록할 때 한 번만 필요합니다. 등록이 끝나면 MuseDive가 인터넷으로 Muse와 직접
 통신하므로 PC, USB 케이블, 블루투스는 더 이상 쓰이지 않습니다.

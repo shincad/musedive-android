@@ -2,6 +2,8 @@
 
 [English](README.md) · [日本語](README.ja.md)
 
+> **Mac이 없나요? Windows로 쉽게 설치:** [그림 설명서](https://shincad.github.io/musedive-android/) · [설치 도우미 내려받기](https://github.com/shincad/musedive-android/releases/latest/download/MuseDive-Windows-Setup.exe)
+
 Muse에게 말을 걸면 Muse가 안드로이드 폰을 대신 조작합니다. MuseDive는 폰을 내 Muse에 가젯("MuseDive Android")으로
 등록하고, Muse가 보내는 `phone.*` 명령을 안드로이드 접근성 서비스로 실행합니다. 화면의 글자를 읽고, 탭하고,
 스와이프하고, 글자를 입력하고(일본어·한국어·이모지 포함), 앱을 엽니다.
