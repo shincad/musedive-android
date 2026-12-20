@@ -13,6 +13,7 @@ using Windows.Devices.Bluetooth;
 using Windows.Devices.Bluetooth.Advertisement;
 using Windows.Devices.Bluetooth.GenericAttributeProfile;
 using Windows.Storage.Streams;
+using static Text;
 
 static class Program
 {
@@ -38,40 +39,45 @@ static class Program
     static async Task<int> Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
+        // Double-clicked: the step-by-step setup.
+        if (args.Length == 0) return await Setup.RunAsync();
         // start.ps1 asks for the radio name before it opens the forward.
         if (args.Length == 1 && args[0] == "--name") { Console.WriteLine(RadioName() ?? ""); return 0; }
-        if (args.Length < 1 || !ushort.TryParse(args[0], out var port)) { Fail("Missing forwarded port."); return 1; }
-        _ = Task.Delay(TimeSpan.FromMinutes(5)).ContinueWith(_ => Fail("Timed out after five minutes."));
-        Console.CancelKeyPress += (_, e) => { e.Cancel = true; Fail("Cancelled."); };
+        // Run elevated by the setup.
+        if (args[0] == "--set-bt-name") return BtName.Set(args.Length > 1 ? args[1] : "MuseGadget-win", restore: false);
+        if (args[0] == "--restore-bt-name") return BtName.Set("", restore: true);
+        if (!ushort.TryParse(args[0], out var port)) { Fail(L("포워드된 포트 번호가 없습니다.", "Missing forwarded port.", "転送ポートの番号がありません。")); return 1; }
+        _ = Task.Delay(TimeSpan.FromMinutes(5)).ContinueWith(_ => Fail(L("5분이 지나 종료합니다.", "Timed out after five minutes.", "5 分が経過したので終了します。")));
+        Console.CancelKeyPress += (_, e) => { e.Cancel = true; Fail(L("취소했습니다.", "Cancelled.", "キャンセルしました。")); };
 
-        Console.WriteLine("Waiting for MuseDive on Android…");
+        Console.WriteLine(L("폰의 MuseDive를 기다리는 중입니다…", "Waiting for MuseDive on Android…", "スマホの MuseDive を待っています…"));
         Pipe? connection = null;
         while ((connection = Pipe.Open(port)) == null) await Task.Delay(400);
         pipe = connection;
         if (args.Contains("--probe")) { pipe.Probe(); return 0; }
 
         var adapter = await BluetoothAdapter.GetDefaultAsync();
-        if (adapter == null || !adapter.IsLowEnergySupported) Fail("No Bluetooth LE adapter. Turn on Bluetooth.");
-        if (!adapter!.IsPeripheralRoleSupported) Fail("This Bluetooth adapter cannot act as a BLE peripheral.");
+        if (adapter == null || !adapter.IsLowEnergySupported) Fail(L("블루투스 LE를 찾지 못했습니다. 블루투스를 켜세요.", "No Bluetooth LE adapter. Turn on Bluetooth.", "Bluetooth LE が見つかりません。Bluetooth をオンにしてください。"));
+        if (!adapter!.IsPeripheralRoleSupported) Fail(L("이 블루투스 장치는 BLE 주변기기 역할을 지원하지 않습니다.", "This Bluetooth adapter cannot act as a BLE peripheral.", "この Bluetooth は BLE ペリフェラルに対応していません。"));
         var radio = await adapter.GetRadioAsync();
-        if (radio.State != Windows.Devices.Radios.RadioState.On) Fail("Turn on Bluetooth in Windows Settings.");
+        if (radio.State != Windows.Devices.Radios.RadioState.On) Fail(L("Windows 설정에서 블루투스를 켜세요.", "Turn on Bluetooth in Windows Settings.", "Windows の設定で Bluetooth をオンにしてください。"));
 
         // Muse lists only gadgets whose Bluetooth name starts with "MuseGadget"; Windows always advertises the radio name.
         var name = RadioName();
         if (name != null && !name.StartsWith("MuseGadget", StringComparison.Ordinal))
         {
-            Console.WriteLine($"Warning: this PC's Bluetooth name is \"{name}\". Muse will not list it.");
-            Console.WriteLine("Run windows-relay\\bt-name.ps1 as administrator, restart Windows, then run the relay again.");
+            Console.WriteLine(L($"주의: 이 PC의 블루투스 이름이 \"{name}\"이라 Muse가 찾지 못합니다.", $"Warning: this PC's Bluetooth name is \"{name}\". Muse will not list it.", $"注意: この PC の Bluetooth 名が「{name}」のため、Muse に表示されません。"));
+            Console.WriteLine(L("블루투스 이름을 MuseGadget으로 시작하게 바꾸고 Windows를 다시 시작한 뒤 다시 실행하세요.", "Run windows-relay\\bt-name.ps1 as administrator, restart Windows, then run the relay again.", "Bluetooth 名を MuseGadget で始まる名前に変え、Windows を再起動してからもう一度実行してください。"));
         }
         bool mfg = !args.Contains("--no-mfg");
         if (!await Publish(mfg))
         {
             // After an adapter restart Windows can leave advertising stuck without an error. Turning the radio
             // off and on clears it, and needs no administrator rights.
-            Console.WriteLine("Bluetooth did not start advertising. Turning Bluetooth off and on…");
+            Console.WriteLine(L("블루투스 광고가 시작되지 않아 블루투스를 껐다 켭니다…", "Bluetooth did not start advertising. Turning Bluetooth off and on…", "Bluetooth のアドバタイズが始まらないため、Bluetooth をオフ・オンします…"));
             StopAdvertising();
             if (!await Restart(radio) || !await Publish(mfg))
-                Fail("Cannot advertise. Turn Bluetooth off and on in Windows Settings or restart Windows, then try again.");
+                Fail(L("블루투스 광고를 시작하지 못했습니다. Windows 설정에서 블루투스를 껐다 켜거나 Windows를 다시 시작한 뒤 다시 시도하세요.", "Cannot advertise. Turn Bluetooth off and on in Windows Settings or restart Windows, then try again.", "アドバタイズを開始できません。Windows の設定で Bluetooth をオフ・オンするか、再起動してからやり直してください。"));
         }
         _ = Task.Run(ReadAndroid);
         await Task.Delay(Timeout.Infinite);
@@ -146,8 +152,9 @@ static class Program
             announced = true;
         }
         pipe.Send(Word(0));
-        Console.WriteLine($"Advertising as \"{RadioName() ?? "this PC's Bluetooth name"}\".");
-        Console.WriteLine("Open Muse on this Android phone and add the device. Keep USB connected.");
+        var name = RadioName() ?? L("이 PC의 블루투스 이름", "this PC's Bluetooth name", "この PC の Bluetooth 名");
+        Console.WriteLine(L($"\"{name}\"(으)로 블루투스 광고 중입니다.", $"Advertising as \"{name}\".", $"「{name}」としてアドバタイズしています。"));
+        Console.WriteLine(L("폰의 Muse 앱에서 이 기기를 추가하세요. USB는 연결한 채로 두세요.", "Open Muse on this Android phone and add the device. Keep USB connected.", "スマホの Muse アプリでこの機器を追加してください。USB はつないだままにしてください。"));
     }
 
     static void StopAdvertising()
@@ -165,7 +172,7 @@ static class Program
             {
                 if (clients.Any(c => c.Session.DeviceId.Id == owner)) return;
                 if (result is int done) Exit(done == 0 ? 0 : 1);
-                Fail("Muse disconnected. Restart pairing to try again.");
+                Fail(L("Muse 연결이 끊겼습니다. 페어링을 처음부터 다시 시도하세요.", "Muse disconnected. Restart pairing to try again.", "Muse との接続が切れました。ペアリングを最初からやり直してください。"));
             }
             var client = clients.FirstOrDefault(c => owner == null || c.Session.DeviceId.Id == owner);
             if (client == null) return;
@@ -247,7 +254,7 @@ static class Program
             }
             _ = Drain();
         }
-        Fail("Android closed the setup window.");
+        Fail(L("폰의 MuseDive가 설정을 끝냈거나 닫았습니다.", "Android closed the setup window.", "スマホの MuseDive が設定を終了しました。"));
     }
 
     static async Task Drain()
@@ -266,7 +273,7 @@ static class Program
                     if (!queue.TryPeek(out next)) break;
                 }
                 var sent = await tx.NotifyValueAsync(next.AsBuffer(), client);
-                if (sent.Status != GattCommunicationStatus.Success) Fail("Muse stopped receiving. Restart pairing to try again.");
+                if (sent.Status != GattCommunicationStatus.Success) Fail(L("Muse가 응답하지 않습니다. 페어링을 처음부터 다시 시도하세요.", "Muse stopped receiving. Restart pairing to try again.", "Muse が応答しません。ペアリングを最初からやり直してください。"));
                 lock (Gate) last = queue.Dequeue();
             }
             int? done;
@@ -304,7 +311,7 @@ static class Program
     static extern bool CloseHandle(IntPtr handle);
 
     /// The name the radio advertises, which is the computer name unless bt-name.ps1 changed it.
-    static string? RadioName()
+    internal static string? RadioName()
     {
         try
         {
@@ -380,7 +387,7 @@ static class Program
         public void Send(byte[] data)
         {
             try { lock (writeGate) { stream.Write(data); stream.Flush(); } }
-            catch (IOException) { Fail("USB disconnected."); }
+            catch (IOException) { Fail(L("USB 연결이 끊겼습니다.", "USB disconnected.", "USB の接続が切れました。")); }
         }
 
         public void Probe()
